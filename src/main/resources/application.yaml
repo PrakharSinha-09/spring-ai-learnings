@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: springai-demo
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        model: gemma3:1b
+
+logging:
+  level:
+    org.springframework.ai:
+      chat.client: DEBUG
