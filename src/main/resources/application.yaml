@@ -6,6 +6,16 @@ spring:
       base-url: http://localhost:11434
       chat:
         model: gemma3:1b
+      embedding:
+        model: nomic-embed-text
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+  datasource:
+    url: jdbc:postgresql://localhost:5432/postgres
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
 
 logging:
   level:
