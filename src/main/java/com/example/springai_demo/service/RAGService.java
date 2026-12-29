@@ -1,8 +1,10 @@
 package com.example.springai_demo.service;
 
+import com.example.springai_demo.advisor.TokenUsageAdvisor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.client.advisor.SafeGuardAdvisor;
 import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.client.advisor.vectorstore.VectorStoreChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
@@ -13,6 +15,7 @@ import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.Ordered;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
@@ -54,6 +57,12 @@ public class RAGService {
                 .user(prompt)
                 .advisors(a -> a
                         .advisors(
+                                SafeGuardAdvisor.builder()
+                                        .sensitiveWords(List.of("Politics", "politics", "election", "Election"))
+                                        .failureResponse("Sorry, I can't discuss that topic.")
+                                        .order(Ordered.HIGHEST_PRECEDENCE)
+                                        .build(),
+
                                 MessageChatMemoryAdvisor.builder(chatMemory)
                                         .build(),
                                 VectorStoreChatMemoryAdvisor.builder(vectorStore)
@@ -64,7 +73,8 @@ public class RAGService {
                                                 .filterExpression("file_name == 'notes.pdf'")
                                                 .topK(4)
                                                 .build())
-                                        .build())
+                                        .build(),
+                        new TokenUsageAdvisor())
                         .param(ChatMemory.CONVERSATION_ID, userId))
                 .call()
                 .content();
