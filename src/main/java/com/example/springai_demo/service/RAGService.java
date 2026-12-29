@@ -2,7 +2,8 @@ package com.example.springai_demo.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
+import org.springframework.ai.chat.client.advisor.vectorstore.VectorStoreChatMemoryAdvisor;
+import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.reader.pdf.PagePdfDocumentReader;
@@ -36,6 +37,22 @@ public class RAGService {
 
         List<Document> chunks = tokenTextSplitter.apply(pages);
         vectorStore.add(chunks);
+    }
+
+    public String askAIWithAdvisors(String prompt, String userId) {
+        return chatClient.prompt()
+                .system("You are an AI assistant called Cody.\n" +
+                        "Greet users with your Name (Cody) and the user name if you know their name.\n" +
+                        "Answer in a friendly, conversational tone")
+                .user(prompt)
+                .advisors(a -> a
+                        .advisors(VectorStoreChatMemoryAdvisor.builder(vectorStore)
+                                .defaultTopK(5)
+                                .build())
+                        .param(ChatMemory.CONVERSATION_ID, userId))
+                .call()
+                .content();
+
     }
 
     public String askAI(String prompt) {
@@ -79,7 +96,7 @@ public class RAGService {
 
         return chatClient.prompt()
                 .system(systemPrompt)
-                .advisors(new SimpleLoggerAdvisor())
+                .advisors()
                 .user(prompt)
                 .call()
                 .content();

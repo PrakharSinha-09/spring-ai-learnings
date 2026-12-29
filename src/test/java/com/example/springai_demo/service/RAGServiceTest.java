@@ -20,4 +20,10 @@ public class RAGServiceTest {
         var response = ragService.askAI("What is RAG ?");
         System.out.println(response);
     }
+
+    @Test
+    public void testAskAIWithAdvisor() {
+        var response = ragService.askAIWithAdvisors("what is my name ?", "prakhar123");
+        System.out.println(response);
+    }
 }
