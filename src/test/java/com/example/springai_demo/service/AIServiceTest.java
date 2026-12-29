@@ -19,6 +19,12 @@ public class AIServiceTest {
     private AIService aiService;
 
     @Test
+    public void testAskAI() {
+        var response = aiService.askAI("What is Apple ?");
+        System.out.println(response);
+    }
+
+    @Test
     public void testGetJoke() {
         var joke = aiService.getJoke("programmer");
         System.out.println(joke);
