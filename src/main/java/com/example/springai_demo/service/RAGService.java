@@ -2,6 +2,8 @@ package com.example.springai_demo.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.client.advisor.vectorstore.VectorStoreChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.prompt.PromptTemplate;
@@ -23,6 +25,7 @@ import java.util.stream.Collectors;
 public class RAGService {
     private final ChatClient chatClient;
     private final VectorStore vectorStore;
+    private final ChatMemory chatMemory;
 
     @Value("classpath:notes.pdf")
     Resource pdfFile;
@@ -41,14 +44,27 @@ public class RAGService {
 
     public String askAIWithAdvisors(String prompt, String userId) {
         return chatClient.prompt()
-                .system("You are an AI assistant called Cody.\n" +
-                        "Greet users with your Name (Cody) and the user name if you know their name.\n" +
-                        "Answer in a friendly, conversational tone")
+                .system("""
+                        You are an AI assistant called Cody.
+                            Answer in a friendly, conversational tone.
+                            Answer factual questions ONLY from the document context provided.
+                            If the context doesn't contain the answer, say "I couldn't find that in your notes."
+                            Do not use your own knowledge or earlier answers for facts.
+                    """)
                 .user(prompt)
                 .advisors(a -> a
-                        .advisors(VectorStoreChatMemoryAdvisor.builder(vectorStore)
+                        .advisors(
+                                MessageChatMemoryAdvisor.builder(chatMemory)
+                                        .build(),
+                                VectorStoreChatMemoryAdvisor.builder(vectorStore)
                                 .defaultTopK(5)
-                                .build())
+                                .build(),
+                                QuestionAnswerAdvisor.builder(vectorStore)
+                                        .searchRequest(SearchRequest.builder()
+                                                .filterExpression("file_name == 'notes.pdf'")
+                                                .topK(4)
+                                                .build())
+                                        .build())
                         .param(ChatMemory.CONVERSATION_ID, userId))
                 .call()
                 .content();

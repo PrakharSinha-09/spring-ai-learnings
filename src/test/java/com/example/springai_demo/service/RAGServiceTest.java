@@ -23,7 +23,7 @@ public class RAGServiceTest {
 
     @Test
     public void testAskAIWithAdvisor() {
-        var response = ragService.askAIWithAdvisors("what is my name ?", "prakhar123");
+        var response = ragService.askAIWithAdvisors("what it takes to become Chartered Accountant ?", "prakhar123");
         System.out.println(response);
     }
 }

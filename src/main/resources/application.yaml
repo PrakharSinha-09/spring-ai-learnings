@@ -11,6 +11,11 @@ spring:
     vectorstore:
       pgvector:
         initialize-schema: true
+    chat:
+      memory:
+        repository:
+          jdbc:
+            initialize-schema: always
   datasource:
     url: jdbc:postgresql://localhost:5432/postgres
     username: postgres
